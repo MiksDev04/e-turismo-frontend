@@ -1745,64 +1745,59 @@ class _DonutChartsRow extends StatelessWidget {
           sexDist: sexDist,
           ageGroups: ageGroups,
         );
-        final countriesCard = _ListToggleDonutCard(
-          firstLabel: 'Country',
-          secondLabel: 'Purpose',
-          firstItems: topCountries
-              .map((c) => (label: c.country, count: c.count))
-              .toList(),
-          secondItems: purposeOfVisit
-              .map((p) => (label: p.purpose, count: p.count))
-              .toList(),
-          firstColors: const [
-            AppColors.chartGreen,
-            AppColors.chartBlue,
-            AppColors.chartOrange,
-            AppColors.chartPurple,
-            AppColors.chartGray,
-          ],
-          secondColors: const [
-            AppColors.chartPurple,
-            AppColors.chartOrange,
-            AppColors.chartBlue,
-            AppColors.chartGreen,
-            AppColors.chartCyan,
-            AppColors.chartGray,
-          ],
-        );
-        final purposeCard = _ListToggleDonutCard(
-          firstLabel: 'Province',
-          secondLabel: 'City / Municipality',
-          firstItems: provinces
-              .map((p) => (label: p.province, count: p.count))
-              .toList(),
-          secondItems: cityMunicipalities
-              .map((c) => (label: c.cityMunicipality, count: c.count))
-              .toList(),
-          firstColors: const [
-            AppColors.chartBlue,
-            AppColors.chartGreen,
-            AppColors.chartOrange,
-            AppColors.chartPurple,
-            AppColors.chartCyan,
-            AppColors.chartGray,
-          ],
-          secondColors: const [
-            AppColors.chartBlue,
-            AppColors.chartGreen,
-            AppColors.chartOrange,
-            AppColors.chartPurple,
-            AppColors.chartCyan,
-            AppColors.chartGray,
+        final locationCard = _MultiToggleDonutCard(
+          tabs: <_DonutTab>[
+            (
+              label: 'Country',
+              items: topCountries
+                  .map((c) => (label: c.country, count: c.count))
+                  .toList(),
+              colors: const [
+                AppColors.chartGreen,
+                AppColors.chartBlue,
+                AppColors.chartOrange,
+                AppColors.chartPurple,
+                AppColors.chartGray,
+              ],
+            ),
+            (
+              label: 'Province',
+              items: provinces
+                  .map((p) => (label: p.province, count: p.count))
+                  .toList(),
+              colors: const [
+                AppColors.chartBlue,
+                AppColors.chartGreen,
+                AppColors.chartOrange,
+                AppColors.chartPurple,
+                AppColors.chartCyan,
+                AppColors.chartGray,
+              ],
+            ),
+            (
+              label: 'City / Municipality',
+              items: cityMunicipalities
+                  .map((c) => (label: c.cityMunicipality, count: c.count))
+                  .toList(),
+              colors: const [
+                AppColors.chartBlue,
+                AppColors.chartGreen,
+                AppColors.chartOrange,
+                AppColors.chartPurple,
+                AppColors.chartCyan,
+                AppColors.chartGray,
+              ],
+            ),
           ],
         );
+        final purposeCard = _PurposeCard(purposeOfVisit: purposeOfVisit);
 
         if (isNarrow) {
           return Column(
             children: [
               genderAgeCard,
               const SizedBox(height: 14),
-              countriesCard,
+              locationCard,
               const SizedBox(height: 14),
               purposeCard,
             ],
@@ -1815,7 +1810,7 @@ class _DonutChartsRow extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: countriesCard),
+                  Expanded(child: locationCard),
                   const SizedBox(width: 14),
                   Expanded(child: purposeCard),
                 ],
@@ -1829,7 +1824,7 @@ class _DonutChartsRow extends StatelessWidget {
           children: [
             Expanded(child: genderAgeCard),
             const SizedBox(width: 14),
-            Expanded(child: countriesCard),
+            Expanded(child: locationCard),
             const SizedBox(width: 14),
             Expanded(child: purposeCard),
           ],
@@ -1854,12 +1849,13 @@ class _ToggleCardTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fontSize = options.length >= 3 ? 12.5 : 13.5;
     final widgets = <Widget>[];
     for (int i = 0; i < options.length; i++) {
       if (i > 0) {
         widgets.add(
           const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8),
+            padding: EdgeInsets.symmetric(horizontal: 6),
             child: Text(
               '/',
               style: TextStyle(
@@ -1892,7 +1888,7 @@ class _ToggleCardTitle extends StatelessWidget {
               options[i],
               style: TextStyle(
                 color: isSelected ? AppColors.textWhite : AppColors.textGray,
-                fontSize: 13.5,
+                fontSize: fontSize,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
@@ -1900,7 +1896,11 @@ class _ToggleCardTitle extends StatelessWidget {
         ),
       );
     }
-    return Row(mainAxisSize: MainAxisSize.min, children: widgets);
+    return Wrap(
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: widgets,
+    );
   }
 }
 
@@ -2046,59 +2046,113 @@ class _GenderAgeCardState extends State<_GenderAgeCard> {
   }
 }
 
-// ─── Countries / Provinces Card ───────────────────────────────────────────────
+// ─── Purpose of Visit Card ────────────────────────────────────────────────────
 
-class _CountriesCard extends StatefulWidget {
-  const _CountriesCard({
-    required this.topCountries,
-    required this.provinces,
-  });
+class _PurposeCard extends StatelessWidget {
+  const _PurposeCard({required this.purposeOfVisit});
 
-  final List<CountryCount> topCountries;
-  final List<ProvinceCount> provinces;
+  final List<PurposeCount> purposeOfVisit;
 
-  @override
-  State<_CountriesCard> createState() => _CountriesCardState();
-}
-
-class _CountriesCardState extends State<_CountriesCard> {
-  int _tab = 0; // 0 = Country, 1 = Province
-
-  static const _countryColors = [
-    AppColors.chartGreen,
-    AppColors.chartBlue,
-    AppColors.chartOrange,
+  static const _colors = [
     AppColors.chartPurple,
-    AppColors.chartGray,
-  ];
-
-  static const _provinceColors = [
+    AppColors.chartOrange,
     AppColors.chartBlue,
     AppColors.chartGreen,
-    AppColors.chartOrange,
-    AppColors.chartPurple,
     AppColors.chartCyan,
     AppColors.chartGray,
   ];
 
-  List<Color> get _colors => _tab == 0 ? _countryColors : _provinceColors;
+  @override
+  Widget build(BuildContext context) {
+    final isEmpty = purposeOfVisit.isEmpty;
+    final total = purposeOfVisit.fold<int>(0, (s, p) => s + p.count);
 
-  List<({String label, int count})> get _list => _tab == 0
-      ? widget.topCountries
-          .map((c) => (label: c.country, count: c.count))
-          .toList()
-      : widget.provinces
-          .map((p) => (label: p.province, count: p.count))
-          .toList();
+    final List<_Segment> segments = isEmpty
+        ? List.generate(
+            5,
+            (i) => _Segment(
+              value: 0.2,
+              color: _colors[i % _colors.length],
+              isEmpty: true,
+            ),
+          )
+        : purposeOfVisit.asMap().entries.map((e) {
+            final ratio = total == 0
+                ? 1 / purposeOfVisit.length
+                : e.value.count / total;
+            return _Segment(
+              value: ratio,
+              color: _colors[e.key % _colors.length],
+              label: e.value.purpose,
+              count: e.value.count,
+            );
+          }).toList();
+
+    final List<_LegendItem> legend = isEmpty
+        ? <_LegendItem>[]
+        : purposeOfVisit
+            .asMap()
+            .entries
+            .map(
+              (e) => _LegendItem(
+                label: e.value.purpose,
+                color: _colors[e.key % _colors.length],
+              ),
+            )
+            .toList();
+
+    return _DashCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _CardTitle(title: 'Purpose of Visit'),
+          if (isEmpty) ...[
+            const SizedBox(height: 6),
+            const Text(
+              'No data for this period',
+              style: TextStyle(color: AppColors.textSubtle, fontSize: 11),
+            ),
+          ],
+          const SizedBox(height: 16),
+          _DonutContent(segments: segments, legend: legend),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── Multi Toggle Donut Card ──────────────────────────────────────────────────
+
+/// A single tab of [_MultiToggleDonutCard].
+typedef _DonutTab = ({
+  String label,
+  List<({String label, int count})> items,
+  List<Color> colors,
+});
+
+class _MultiToggleDonutCard extends StatefulWidget {
+  const _MultiToggleDonutCard({required this.tabs});
+
+  final List<_DonutTab> tabs;
+
+  @override
+  State<_MultiToggleDonutCard> createState() => _MultiToggleDonutCardState();
+}
+
+class _MultiToggleDonutCardState extends State<_MultiToggleDonutCard> {
+  int _tab = 0;
+
+  _DonutTab get _current => widget.tabs[_tab];
 
   List<_Segment> get _segments {
-    final list = _list;
+    final list = _current.items;
+    final colors = _current.colors;
     if (list.isEmpty) {
       return List.generate(
         5,
         (i) => _Segment(
           value: 0.2,
-          color: _colors[i % _colors.length],
+          color: colors[i % colors.length],
           isEmpty: true,
         ),
       );
@@ -2108,26 +2162,26 @@ class _CountriesCardState extends State<_CountriesCard> {
       final ratio = total == 0 ? 1 / list.length : e.value.count / total;
       return _Segment(
         value: ratio,
-        color: _colors[e.key % _colors.length],
+        color: colors[e.key % colors.length],
         label: e.value.label,
         count: e.value.count,
       );
     }).toList();
   }
 
-  List<_LegendItem> get _legend => _list
+  List<_LegendItem> get _legend => _current.items
       .asMap()
       .entries
       .map(
         (e) => _LegendItem(
           label: e.value.label,
-          color: _colors[e.key % _colors.length],
+          color: _current.colors[e.key % _current.colors.length],
         ),
       )
       .toList();
 
   String? get _emptyHint =>
-      _list.isEmpty ? 'No data for this period' : null;
+      _current.items.isEmpty ? 'No data for this period' : null;
 
   @override
   Widget build(BuildContext context) {
@@ -2136,216 +2190,7 @@ class _CountriesCardState extends State<_CountriesCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _ToggleCardTitle(
-            options: const ['Country', 'Province'],
-            selectedIndex: _tab,
-            onChanged: (i) => setState(() => _tab = i),
-          ),
-          if (_emptyHint != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              _emptyHint!,
-              style: const TextStyle(color: AppColors.textSubtle, fontSize: 11),
-            ),
-          ],
-          const SizedBox(height: 16),
-          _DonutContent(
-            key: ValueKey(_tab),
-            segments: _segments,
-            legend: _legend,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─── Purpose / City-Municipality Card ────────────────────────────────────────
-
-class _PurposeOfVisitCard extends StatefulWidget {
-  const _PurposeOfVisitCard({
-    required this.purposeOfVisit,
-    required this.cityMunicipalities,
-  });
-
-  final List<PurposeCount> purposeOfVisit;
-  final List<CityMunicipalityCount> cityMunicipalities;
-
-  @override
-  State<_PurposeOfVisitCard> createState() => _PurposeOfVisitCardState();
-}
-
-class _PurposeOfVisitCardState extends State<_PurposeOfVisitCard> {
-  int _tab = 0; // 0 = Purpose, 1 = City / Municipality
-
-  static const _purposeColors = [
-    AppColors.chartPurple,
-    AppColors.chartOrange,
-    AppColors.chartBlue,
-    AppColors.chartGreen,
-    AppColors.chartCyan,
-    AppColors.chartGray,
-  ];
-
-  static const _cityColors = [
-    AppColors.chartBlue,
-    AppColors.chartGreen,
-    AppColors.chartOrange,
-    AppColors.chartPurple,
-    AppColors.chartCyan,
-    AppColors.chartGray,
-  ];
-
-  List<({String label, int count})> get _list => _tab == 0
-      ? widget.purposeOfVisit
-          .map((p) => (label: p.purpose, count: p.count))
-          .toList()
-      : widget.cityMunicipalities
-          .map((c) => (label: c.cityMunicipality, count: c.count))
-          .toList();
-
-  List<Color> get _colors => _tab == 0 ? _purposeColors : _cityColors;
-
-  List<_Segment> get _segments {
-    final list = _list;
-    if (list.isEmpty) {
-      return List.generate(
-        5,
-        (i) => _Segment(
-          value: 0.2,
-          color: _colors[i % _colors.length],
-          isEmpty: true,
-        ),
-      );
-    }
-    final total = list.fold<int>(0, (s, n) => s + n.count);
-    return list.asMap().entries.map((e) {
-      final ratio = total == 0 ? 1 / list.length : e.value.count / total;
-      return _Segment(
-        value: ratio,
-        color: _colors[e.key % _colors.length],
-        label: e.value.label,
-        count: e.value.count,
-      );
-    }).toList();
-  }
-
-  List<_LegendItem> get _legend => _list
-      .asMap()
-      .entries
-      .map(
-        (e) => _LegendItem(
-          label: e.value.label,
-          color: _colors[e.key % _colors.length],
-        ),
-      )
-      .toList();
-
-  String? get _emptyHint => _list.isEmpty ? 'No data for this period' : null;
-
-  @override
-  Widget build(BuildContext context) {
-    return _DashCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _ToggleCardTitle(
-            options: const ['Purpose', 'City / Municipality'],
-            selectedIndex: _tab,
-            onChanged: (i) => setState(() => _tab = i),
-          ),
-          if (_emptyHint != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              _emptyHint!,
-              style: const TextStyle(color: AppColors.textSubtle, fontSize: 11),
-            ),
-          ],
-          const SizedBox(height: 16),
-          _DonutContent(
-            key: ValueKey(_tab),
-            segments: _segments,
-            legend: _legend,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─── List Toggle Donut Card ───────────────────────────────────────────────────
-
-class _ListToggleDonutCard extends StatefulWidget {
-  const _ListToggleDonutCard({
-    required this.firstLabel,
-    required this.secondLabel,
-    required this.firstItems,
-    required this.secondItems,
-    required this.firstColors,
-    required this.secondColors,
-  });
-
-  final String firstLabel;
-  final String secondLabel;
-  final List<({String label, int count})> firstItems;
-  final List<({String label, int count})> secondItems;
-  final List<Color> firstColors;
-  final List<Color> secondColors;
-
-  @override
-  State<_ListToggleDonutCard> createState() => _ListToggleDonutCardState();
-}
-
-class _ListToggleDonutCardState extends State<_ListToggleDonutCard> {
-  int _tab = 0;
-
-  List<({String label, int count})> get _list =>
-      _tab == 0 ? widget.firstItems : widget.secondItems;
-
-  List<Color> get _colors => _tab == 0 ? widget.firstColors : widget.secondColors;
-
-  List<_Segment> get _segments {
-    final list = _list;
-    if (list.isEmpty) {
-      return List.generate(
-        5,
-        (i) => _Segment(
-          value: 0.2,
-          color: _colors[i % _colors.length],
-          isEmpty: true,
-        ),
-      );
-    }
-    final total = list.fold<int>(0, (s, n) => s + n.count);
-    return list.asMap().entries.map((e) {
-      final ratio = total == 0 ? 1 / list.length : e.value.count / total;
-      return _Segment(
-        value: ratio,
-        color: _colors[e.key % _colors.length],
-        label: e.value.label,
-        count: e.value.count,
-      );
-    }).toList();
-  }
-
-  List<_LegendItem> get _legend => _list
-      .asMap()
-      .entries
-      .map((e) => _LegendItem(
-            label: e.value.label,
-            color: _colors[e.key % _colors.length],
-          ))
-      .toList();
-
-  String? get _emptyHint => _list.isEmpty ? 'No data for this period' : null;
-
-  @override
-  Widget build(BuildContext context) {
-    return _DashCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _ToggleCardTitle(
-            options: [widget.firstLabel, widget.secondLabel],
+            options: widget.tabs.map((t) => t.label).toList(),
             selectedIndex: _tab,
             onChanged: (i) => setState(() => _tab = i),
           ),
@@ -3037,7 +2882,6 @@ class _Segment {
     required this.value,
     required this.color,
     this.label,
-    this.percentage,
     this.count,
     this.isEmpty = false,
   });
@@ -3045,7 +2889,6 @@ class _Segment {
   final double  value;
   final Color   color;
   final String? label;
-  final String? percentage;
   final int?    count;
   final bool    isEmpty;
 }
@@ -3083,7 +2926,6 @@ class _DonutChartState extends State<_DonutChart>
       if (x.value != y.value ||
           x.color != y.color ||
           x.label != y.label ||
-          x.percentage != y.percentage ||
           x.count != y.count ||
           x.isEmpty != y.isEmpty) {
         return false;
@@ -3222,7 +3064,7 @@ class _DonutTooltip extends StatelessWidget {
           Text(
             segment.count != null
                 ? '${segment.count} guests (${(segment.value * 100).toStringAsFixed(1)}%)'
-                : '${segment.percentage!} (${(segment.value * 100).toStringAsFixed(1)}%)',
+                : '${(segment.value * 100).toStringAsFixed(1)}%',
             style: const TextStyle(color: Colors.white70, fontSize: 10),
           ),
         ],
