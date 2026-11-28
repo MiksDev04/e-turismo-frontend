@@ -27,7 +27,11 @@ migrate_working_dir/
 **/doc/api/
 **/ios/Flutter/.last_build_id
 .dart_tool/
+.widget_preview/
 .env
+app.env
+env.json
+env.prod.json
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
@@ -44,3 +48,4 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
